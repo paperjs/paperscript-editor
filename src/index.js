@@ -1,11 +1,12 @@
-import { EditorState } from '@codemirror/state'
+import { Compartment, EditorState } from '@codemirror/state'
 import {
   Decoration,
   EditorView,
   keymap,
   drawSelection,
   highlightActiveLineGutter,
-  highlightSpecialChars
+  highlightSpecialChars,
+  lineNumbers
 } from '@codemirror/view'
 import {
   defaultKeymap,
@@ -39,9 +40,16 @@ import { theme } from './theme.js'
 // Creates a code editor for PaperScript inside the given parent element.
 //
 // @param options.code the code to edit
-// @param options.breakpoints the indices of the lines with breakpoints
-// @param options.declarations the url of the entry file of the declarations
-//     of Paper.js to complete and check the code with
+// @param options.breakpoints the indices of the lines with breakpoints. If
+//     given, the line numbers toggle the breakpoints of their lines
+// @param options.declarations the declarations of Paper.js to complete and
+//     check the code with, either as the url of their entry file, or as an
+//     object with the contents of their `files` by their paths and the path
+//     of their `entry`
+// @param options.globals the texts of declarations of further globals that
+//     the host of the scripts adds. Global variables that are named like
+//     handlers are handlers, e.g. `declare var onEditOptions: …`
+// @param options.readOnly whether the code can only be read
 // @param options.tabSize the amount of spaces to indent with
 // @param options.keys functions to call for keys, by the names of the keys,
 //     e.g. `{ 'Mod-e': run }`
@@ -51,8 +59,10 @@ import { theme } from './theme.js'
 //     with breakpoints when they change
 export function createEditor(parent, {
   code = '',
-  breakpoints = [],
+  breakpoints,
   declarations,
+  globals = [],
+  readOnly = false,
   tabSize = 2,
   keys = {},
   extensions = [],
@@ -60,13 +70,16 @@ export function createEditor(parent, {
   onBreakpointsChange
 } = {}) {
   const language = new Language()
+  const readOnlyState = new Compartment()
   const view = new EditorView({
     parent,
     doc: code,
     extensions: [
       // The gutters, from left to right:
       lintGutter(),
-      breakpointGutter(breakpoints, lines => onBreakpointsChange?.(lines)),
+      breakpoints
+        ? breakpointGutter(breakpoints, lines => onBreakpointsChange?.(lines))
+        : lineNumbers(),
       foldGutter({
         // Chevrons drawn by the theme, in place of CodeMirror's two
         // characters, which sit at different heights:
@@ -81,6 +94,7 @@ export function createEditor(parent, {
       history(),
       drawSelection(),
       EditorState.allowMultipleSelections.of(true),
+      readOnlyState.of(EditorState.readOnly.of(readOnly)),
       EditorState.tabSize.of(tabSize),
       indentUnit.of(' '.repeat(tabSize)),
       indentOnInput(),
@@ -120,8 +134,8 @@ export function createEditor(parent, {
     ]
   })
   language.view = view
-  if (declarations) {
-    language.setDeclarations(declarations)
+  if (declarations || globals.length > 0) {
+    language.setDeclarations(declarations, globals)
   }
   return {
     view,
@@ -134,6 +148,19 @@ export function createEditor(parent, {
     setCode(code) {
       view.dispatch({
         changes: { from: 0, to: view.state.doc.length, insert: code }
+      })
+    },
+
+    // Sets the declarations of Paper.js and those of the host's globals,
+    // see `options.declarations` and `options.globals`, e.g. once they have
+    // loaded.
+    setDeclarations(declarations, globals = []) {
+      return language.setDeclarations(declarations, globals)
+    },
+
+    setReadOnly(readOnly) {
+      view.dispatch({
+        effects: readOnlyState.reconfigure(EditorState.readOnly.of(readOnly))
       })
     },
 

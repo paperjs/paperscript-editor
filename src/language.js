@@ -76,10 +76,18 @@ export class Language {
     return this.request(method, ...args)
   }
 
-  // Loads the declarations of Paper.js from the url of their entry file.
-  async setDeclarations(url) {
-    // The worker can't resolve urls that are relative to the page:
-    await this.request('setDeclarations', new URL(url, document.baseURI).href)
+  // Sets the declarations of Paper.js, either as the url of their entry file
+  // or as an object with their `files` and the path of their `entry`, along
+  // with the texts of further declarations of the host.
+  async setDeclarations(declarations, hostDeclarations = []) {
+    await this.request(
+      'setDeclarations',
+      typeof declarations === 'string'
+        // The worker can't resolve urls that are relative to the page:
+        ? new URL(declarations, document.baseURI).href
+        : declarations,
+      hostDeclarations
+    )
     this.lint()
   }
 

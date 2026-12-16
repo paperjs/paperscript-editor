@@ -56,6 +56,7 @@ export function breakpoints(breakpoints, onChange) {
         .sort((a, b) => a - b)
         .map(line => marker.range(doc.line(+line + 1).from))
     )),
+    theme,
     lineNumbers({
       domEventHandlers: {
         mousedown(view, line) {
@@ -74,3 +75,29 @@ export function breakpoints(breakpoints, onChange) {
     })
   ]
 }
+
+// Breakpoints show left of their line numbers, in the place and above the
+// markers of warnings and errors, which let clicks through to them:
+const theme = EditorView.baseTheme({
+  '.cm-lineNumbers .cm-gutterElement': {
+    position: 'relative',
+    paddingLeft: '18px',
+    cursor: 'default'
+  },
+  '.cm-lineNumbers .cm-breakpoint:before': {
+    content: '""',
+    position: 'absolute',
+    zIndex: 2,
+    left: '4px',
+    top: 'calc(50% - 5px)',
+    width: '10px',
+    height: '10px',
+    borderRadius: '5px',
+    backgroundColor: 'var(--editor-breakpoint, #f30)',
+    boxShadow: '0 0 1px rgba(0, 0, 0, 0.5)'
+  },
+  '.cm-gutter-lint': {
+    marginRight: '-18px',
+    pointerEvents: 'none'
+  }
+})

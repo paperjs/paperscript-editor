@@ -2,6 +2,7 @@ import ts from 'typescript'
 import {
   createVirtualCode,
   createGlobalDeclarations,
+  getHandlerNames,
   toVirtual,
   toSource,
   scopePath,
@@ -11,6 +12,7 @@ import {
 
 const scriptPath = '/script.js'
 const libPath = '/lib/'
+const hostPath = '/host/'
 // Comparisons of operands with other values are fine in PaperScript:
 // "This comparison appears to be unintentional because the types … have no
 // overlap."
@@ -78,17 +80,30 @@ export class LanguageService {
 
   // Sets the declarations of Paper.js, as an object with the contents of the
   // files by their paths, and the path of the file that the module `paper`
-  // resolves to.
-  setDeclarations(declarations, paperPath) {
+  // resolves to, along with the texts of further declarations of the host,
+  // for the globals that it adds to those of PaperScript.
+  setDeclarations(declarations, paperPath, hostDeclarations = []) {
+    const { files } = this
     for (const [path, text] of Object.entries(declarations)) {
       this.setFile(path, text)
     }
+    for (const path of [...files.keys()]) {
+      if (path.startsWith(hostPath)) {
+        files.delete(path)
+      }
+    }
+    hostDeclarations.forEach((text, index) => {
+      this.setFile(`${hostPath}globals-${index}.d.ts`, text)
+    })
     this.paperPath = paperPath
     this.setFile(scopePath, scopeDeclarations)
     this.setFile(globalsPath, '')
     const globals = createGlobalDeclarations(this.service)
     this.setFile(globalsPath, globals.code)
-    this.handlerNames = globals.handlerNames
+    this.handlerNames = [
+      ...globals.handlerNames,
+      ...hostDeclarations.flatMap(getHandlerNames)
+    ]
     this.globalNames = globals.globalNames
     this.setCode(this.code)
   }

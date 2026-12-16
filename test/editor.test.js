@@ -305,3 +305,43 @@ test('leaves out type warnings while the code does not parse', () => {
     ['error']
   )
 })
+
+test('adds the globals and handlers of a host', () => {
+  const service = new LanguageService(libs)
+  service.setDeclarations({ '/paper/index.d.ts': paper }, '/paper/index.d.ts', [
+    `
+    declare const script: { name: string, path: string }
+    declare var onEditOptions: ((event: { options: string[] }) => void) | null
+    `,
+    `
+    export {}
+    declare global {
+      var onStop: ((event: { reason: string }) => void) | null
+    }
+    `
+  ])
+  const globals = complete(service, '|')
+  for (const name of ['script', 'onEditOptions', 'onStop', 'view', 'onFrame']) {
+    assert.ok(globals.includes(name), name)
+  }
+  assert.deepEqual(complete(service, 'script.|'), ['name', 'path'])
+  assert.deepEqual(
+    complete(service, 'function onEditOptions(event) { event.| }'),
+    ['options']
+  )
+  assert.deepEqual(
+    complete(service, 'function onStop(event) { event.| }'),
+    ['reason']
+  )
+  // The handlers of Paper.js keep their events:
+  assert.deepEqual(
+    complete(service, 'function onFrame(event) { event.| }'),
+    ['count', 'delta']
+  )
+})
+
+test('takes the globals of a host without declarations of Paper.js', () => {
+  const service = new LanguageService(libs)
+  service.setDeclarations({}, null, ['declare const script: { name: string }'])
+  assert.deepEqual(complete(service, 'script.|'), ['name'])
+})

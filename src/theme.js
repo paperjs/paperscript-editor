@@ -2,16 +2,18 @@ import { EditorView } from '@codemirror/view'
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language'
 import { tags } from '@lezer/highlight'
 
-// The colors of the Lehni Syntax Light theme for VS Code.
+// The colors of the Lehni Syntax Light theme for VS Code. Hosts change them
+// and those of the editor below through the css variables `--editor-…`, set
+// on the editor's parent or above.
 const highlightStyle = HighlightStyle.define([
-  { tag: tags.keyword, color: '#fa8d3e' },
-  { tag: tags.operator, color: '#ed9366' },
-  { tag: [tags.number, tags.bool, tags.null, tags.atom], color: '#ff9940' },
-  { tag: tags.string, color: '#86b300' },
-  { tag: [tags.regexp, tags.escape], color: '#4cbf99' },
-  { tag: tags.comment, color: '#abb0b6', fontStyle: 'italic' },
-  { tag: tags.derefOperator, color: '#ed9366' },
-  { tag: tags.local(tags.variableName), color: '#a37acc' },
+  { tag: tags.keyword, color: 'var(--editor-keyword, #fa8d3e)' },
+  { tag: tags.operator, color: 'var(--editor-operator, #ed9366)' },
+  { tag: [tags.number, tags.bool, tags.null, tags.atom], color: 'var(--editor-number, #ff9940)' },
+  { tag: tags.string, color: 'var(--editor-string, #86b300)' },
+  { tag: [tags.regexp, tags.escape], color: 'var(--editor-regexp, #4cbf99)' },
+  { tag: tags.comment, color: 'var(--editor-comment, #abb0b6)', fontStyle: 'italic' },
+  { tag: tags.derefOperator, color: 'var(--editor-operator, #ed9366)' },
+  { tag: tags.local(tags.variableName), color: 'var(--editor-parameter, #a37acc)' },
   {
     tag: [
       tags.function(tags.variableName),
@@ -19,12 +21,12 @@ const highlightStyle = HighlightStyle.define([
       tags.function(tags.definition(tags.variableName)),
       tags.className
     ],
-    color: '#f2ae49'
+    color: 'var(--editor-function, #f2ae49)'
   },
-  { tag: tags.typeName, color: '#399ee6' },
-  { tag: tags.self, color: '#55b4d4', fontStyle: 'italic' },
-  { tag: tags.separator, color: '#6c7680b3' },
-  { tag: tags.invalid, color: '#f51818' }
+  { tag: tags.typeName, color: 'var(--editor-type, #399ee6)' },
+  { tag: tags.self, color: 'var(--editor-self, #55b4d4)', fontStyle: 'italic' },
+  { tag: tags.separator, color: 'var(--editor-separator, #6c7680b3)' },
+  { tag: tags.invalid, color: 'var(--editor-invalid, #f51818)' }
 ])
 
 // The chevron of lines that can be folded, pointing down:
@@ -38,8 +40,8 @@ export const theme = [
   EditorView.theme({
     '&': {
       height: '100%',
-      color: '#6c7680',
-      backgroundColor: '#fff'
+      color: 'var(--editor-text, #6c7680)',
+      backgroundColor: 'var(--editor-background, #fff)'
     },
     '&.cm-focused': {
       outline: 'none'
@@ -49,18 +51,14 @@ export const theme = [
       lineHeight: 'inherit'
     },
     '.cm-gutters': {
-      color: '#a0a0a0',
-      backgroundColor: '#fff',
-      borderRight: '1px solid #ddd'
+      color: 'var(--editor-gutter-text, #a0a0a0)',
+      backgroundColor: 'var(--editor-gutter-background, #fff)',
+      borderRight: '1px solid var(--editor-gutter-border, #ddd)'
     },
-    // Show warnings and errors where the breakpoints are, below them, and
-    // let clicks through to the line numbers:
     '.cm-gutter-lint': {
       position: 'relative',
       zIndex: 1,
-      width: '18px',
-      marginRight: '-18px',
-      pointerEvents: 'none'
+      width: '18px'
     },
     '.cm-gutter-lint .cm-gutterElement': {
       display: 'flex',
@@ -103,20 +101,20 @@ export const theme = [
       borderRadius: '3px'
     },
     '.cm-activeLine': {
-      backgroundColor: '#f5f5f5'
+      backgroundColor: 'var(--editor-active-line, #f5f5f5)'
     },
     '.cm-activeLineGutter': {
-      color: '#333',
-      backgroundColor: '#f5f5f5'
+      color: 'var(--editor-gutter-active-text, #333)',
+      backgroundColor: 'var(--editor-active-line, #f5f5f5)'
     },
     '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground': {
-      backgroundColor: 'Highlight'
+      backgroundColor: 'var(--editor-selection, Highlight)'
     },
     '.cm-selectionBackground': {
       backgroundColor: '#eee'
     },
     '.cm-cursor': {
-      borderLeft: '2px solid #7c7c7c'
+      borderLeft: '2px solid var(--editor-cursor, #7c7c7c)'
     },
     '&.cm-focused .cm-matchingBracket': {
       backgroundColor: 'transparent',
@@ -124,14 +122,14 @@ export const theme = [
     },
     '.cm-selectionMatch': {
       backgroundColor: 'transparent',
-      outline: '1px solid Highlight'
+      outline: '1px solid var(--editor-selection, Highlight)'
     },
     '.cm-tooltip': {
-      color: '#333',
+      color: 'var(--editor-tooltip-text, #333)',
       maxWidth: '480px',
-      border: '1px solid #c4c4c4',
+      border: '1px solid var(--editor-tooltip-border, #c4c4c4)',
       borderRadius: '4px',
-      backgroundColor: '#fcfcfc',
+      backgroundColor: 'var(--editor-tooltip-background, #fcfcfc)',
       boxShadow: '0 2px 10px rgba(0, 0, 0, 0.15)',
       overflow: 'hidden'
     },
@@ -154,7 +152,7 @@ export const theme = [
     },
     '.cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected]': {
       color: 'inherit',
-      backgroundColor: 'Highlight'
+      backgroundColor: 'var(--editor-selection, Highlight)'
     },
     '.cm-completionIcon': {
       width: '1.2em',
@@ -202,7 +200,7 @@ export const theme = [
       cursor: 'default'
     },
     '.cm-tooltip-signatures b': {
-      color: '#399ee6'
+      color: 'var(--editor-type, #399ee6)'
     },
     '.cm-tooltip-signatures p': {
       marginTop: '6px',

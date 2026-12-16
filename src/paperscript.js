@@ -247,6 +247,40 @@ export function createGlobalDeclarations(service) {
   }
 }
 
+// Returns the names of the global handlers that the given declarations of a
+// host add, which are its global variables named like handlers, e.g.
+// `declare var onEditOptions: (() => void) | null`.
+export function getHandlerNames(declarations) {
+  const file = ts.createSourceFile(
+    'globals.d.ts',
+    declarations,
+    ts.ScriptTarget.Latest
+  )
+  const names = []
+
+  const visit = statements => {
+    for (const statement of statements) {
+      if (ts.isVariableStatement(statement)) {
+        for (const { name } of statement.declarationList.declarations) {
+          if (ts.isIdentifier(name) && /^on[A-Z]/.test(name.text)) {
+            names.push(name.text)
+          }
+        }
+      } else if (
+        // declare global { … }
+        ts.isModuleDeclaration(statement) &&
+        statement.flags & ts.NodeFlags.GlobalAugmentation &&
+        statement.body
+      ) {
+        visit(statement.body.statements)
+      }
+    }
+  }
+
+  visit(file.statements)
+  return names
+}
+
 // PaperScript leaves operations on literals alone, e.g. `2 * a`:
 function isLiteral(node) {
   return (
