@@ -26,7 +26,7 @@ const editor = createEditor(document.querySelector('.editor'), {
 
 ## Editor
 
-`createEditor()` returns an object with `getCode()`, `setCode(code)`, `setDeclarations(declarations, globals)` to set these once they have loaded, `setReadOnly(readOnly)`, `setErrors(errors)` for errors of running the code as `{ line, column, message }`, `focus()`, `blur()` and `destroy()`, along with CodeMirror's `view`.
+`createEditor()` returns an object with `getCode()`, `setCode(code)` to open another script with an undo history of its own, `setDeclarations(declarations, globals)` to set these once they have loaded, `setReadOnly(readOnly)`, `setErrors(errors)` for errors of running the code as `{ line, column, message }`, `focus()`, `blur()` and `destroy()`, along with CodeMirror's `view`.
 
 ## Colors
 
