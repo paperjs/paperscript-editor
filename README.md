@@ -39,3 +39,5 @@ The font and its size are inherited from the parent element.
 ## Development
 
 `npm run build` builds the worker into `dist/worker.js`, along with TypeScript and its lib files. The other modules are used as they are. `npm test` tests the language service in Node.js.
+
+To release a version, run `npm version patch` (or `minor`, `major`) and `git push --follow-tags`. The Release workflow then publishes the tag to npm.
