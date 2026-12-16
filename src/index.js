@@ -71,6 +71,7 @@ export function createEditor(parent, {
 } = {}) {
   const language = new Language()
   const readOnlyState = new Compartment()
+  const historyState = new Compartment()
   const view = new EditorView({
     parent,
     doc: code,
@@ -91,7 +92,7 @@ export function createEditor(parent, {
       }),
       highlightActiveLineGutter(),
       highlightSpecialChars(),
-      history(),
+      historyState.of(history()),
       drawSelection(),
       EditorState.allowMultipleSelections.of(true),
       readOnlyState.of(EditorState.readOnly.of(readOnly)),
@@ -145,10 +146,15 @@ export function createEditor(parent, {
       return `${view.state.doc}`
     },
 
+    // Replaces the code by that of another script, and starts a new undo
+    // history for it, so that undoing doesn't bring back the script before.
     setCode(code) {
       view.dispatch({
-        changes: { from: 0, to: view.state.doc.length, insert: code }
+        changes: { from: 0, to: view.state.doc.length, insert: code },
+        // Removing the history is the way to clear it:
+        effects: historyState.reconfigure([])
       })
+      view.dispatch({ effects: historyState.reconfigure(history()) })
     },
 
     // Sets the declarations of Paper.js and those of the host's globals,
