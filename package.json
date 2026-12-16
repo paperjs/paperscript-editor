@@ -18,7 +18,7 @@
   "scripts": {
     "build": "vite build",
     "prepare": "vite build",
-    "test": "node --test test/"
+    "test": "node --test test/*.test.js"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",
@@ -34,5 +34,11 @@
   },
   "devDependencies": {
     "vite": "^8.4.2"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/paperjs/paperscript-editor.git"
+  },
+  "bugs": "https://github.com/paperjs/paperscript-editor/issues",
+  "homepage": "https://github.com/paperjs/paperscript-editor"
 }
